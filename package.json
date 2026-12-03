@@ -1,0 +1,37 @@
+{
+  "name": "token-sentinel",
+  "version": "0.1.0",
+  "description": "在你的 Agent 和模型 API 之间放一个哨兵：实时记账、检测工具调用打转、超预算直接拦截。零依赖，改一行 base_url 即可接入。",
+  "type": "module",
+  "bin": {
+    "token-sentinel": "bin/token-sentinel.js"
+  },
+  "main": "src/proxy.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/token-sentinel.js start",
+    "demo": "node bin/token-sentinel.js demo",
+    "report": "node bin/token-sentinel.js report --days 7",
+    "test": "node --test test/sentinel.test.js"
+  },
+  "keywords": [
+    "ai-agent",
+    "llm",
+    "openai",
+    "proxy",
+    "cost",
+    "token",
+    "observability",
+    "guardrail",
+    "agent-loop"
+  ],
+  "license": "MIT",
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}
