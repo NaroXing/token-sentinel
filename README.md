@@ -21,12 +21,21 @@ Agent 烧钱是静默发生的。它不会报错，只会在一个失败的搜�
 ## 60 秒跑起来
 
 ```bash
-# 1. 启动哨兵（不装也行，npx 直接跑）
-npx token-sentinel start --upstream https://api.openai.com/v1 --budget 5
+# 1. 克隆并启动（零依赖，不需要 npm install）
+git clone https://github.com/NaroXing/token-sentinel.git
+cd token-sentinel && node bin/token-sentinel.js start --upstream https://api.openai.com/v1 --budget 5
 
 # 2. 只改一行，指向本地
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 ```
+
+不想 clone，直接从 GitHub 跑（npm 包尚未发布，请用 `github:` 形式）：
+
+```bash
+npx github:NaroXing/token-sentinel start --upstream https://api.openai.com/v1 --budget 5
+```
+
+> 下文示例里的 `token-sentinel` 都指 `node bin/token-sentinel.js`（全局 `npm i -g .` 之后可以直接用这个命令名）。
 
 Windows PowerShell：
 
@@ -45,7 +54,7 @@ token-sentinel start --upstream https://dashscope.aliyuncs.com/compatible-mode/v
 不想配任何东西，先看一眼效果（全程本地模拟，不需要 API Key、不产生费用）：
 
 ```bash
-npx token-sentinel demo
+node bin/token-sentinel.js demo
 ```
 
 ```
@@ -140,6 +149,16 @@ Token 哨兵 · 近 1 天（2026-12-02 → 2026-12-03）
 
 ---
 
+## 和 Helicone / Langfuse 有什么不一样
+
+那些是可观测平台：把事件送到云端或自建服务，看板、追踪、评测一应俱全，代价是要接 SDK、要跑容器、要维护。
+
+这一步只解决一个问题 —— **别让一个卡住的 Agent 在你睡觉时烧掉额度**。所以它是个本地小进程：零依赖、零上报、零配置，被拦下的请求连出网都不会。
+
+想要长期的成本分析和评测，还是上 Langfuse；想要先止血，先放这个。两者不冲突，可以一起用。
+
+---
+
 ## 设计上的几个取舍
 
 - **零依赖**。只用 Node 内置的 `http`/`https`，`npm i` 一秒完成，也不会有供应链风险。
@@ -154,14 +173,16 @@ Token 哨兵 · 近 1 天（2026-12-02 → 2026-12-03）
 **token-sentinel** is a tiny, zero-dependency proxy that sits between your AI agent and any OpenAI-compatible API. It meters every call, detects agents stuck in tool-call loops (same tool + identical arguments), and hard-stops the request when a per-session budget is exceeded — nothing is sent upstream, nothing is billed.
 
 ```bash
-npx token-sentinel start --upstream https://api.openai.com/v1 --budget 5
+git clone https://github.com/NaroXing/token-sentinel.git
+cd token-sentinel
+node bin/token-sentinel.js start --upstream https://api.openai.com/v1 --budget 5
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
-npx token-sentinel report --days 7
+node bin/token-sentinel.js report --days 7
 ```
 
 Loop policy: 4 repeats → warn, 7 repeats → block with an OpenAI-shaped `429`. Both thresholds are configurable. Streaming and non-streaming are supported; if the upstream omits `usage`, tokens are estimated and flagged as such.
 
-Run `npx token-sentinel demo` for a fully local simulation — no API key, no cost.
+Run `node bin/token-sentinel.js demo` for a fully local simulation — no API key, no cost.
 
 ---
 
